@@ -30,7 +30,7 @@ def process_due(limit=2):
             attempts=con.execute('SELECT COUNT(*) FROM membership_email_attempts WHERE created_at>=?',(start,)).fetchone()[0]
             total=attempts+con.execute('SELECT COUNT(*) FROM auth_codes WHERE created_at>=?',(start,)).fetchone()[0]
             smtp=mail.email_provider()=='netease_smtp'
-            if attempts>=(2 if smtp else 10) or total>=(10 if smtp else 90):
+            if attempts>=(2 if smtp else 10) or total>=mail.email_daily_limit():
                 break
             con.execute("UPDATE membership_reminders SET state='sending',attempts=attempts+1,last_attempt=? WHERE reminder_id=?",(timestamp,row['reminder_id']))
             con.execute('INSERT INTO membership_email_attempts VALUES (?,?)',(uuid4().hex,timestamp))

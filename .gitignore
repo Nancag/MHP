@@ -34,3 +34,38 @@ Thumbs.db
 .mypy_cache/
 .vscode/
 .idea/
+
+# Real environment files; keep environment configuration examples trackable.
+/deploy/cloud.env
+*.env
+!.env.example
+!*.env.example
+
+# Local credential files (never put real credentials in tracked examples).
+credentials.json
+service-account.json
+service-account-*.json
+api-key.txt
+api_key.txt
+.npmrc
+.pypirc
+.netrc
+id_rsa
+id_ed25519
+
+# Database sidecars, exports and local backups.
+*.sqlite-*
+*.dump
+*.sql.gz
+*.sql.zip
+*.sql.bz2
+*.bak
+/database.sql
+/backup/
+/backups/
+/dumps/
+
+# Alternative local user-upload directories.
+/uploads/
+/user_uploads/
+/media/

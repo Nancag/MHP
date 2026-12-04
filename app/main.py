@@ -69,6 +69,12 @@ app.include_router(plans_router)
 # 注册 AI 生图任务接口。
 app.include_router(generations_router)
 
+# Independent Qwen routes reuse the existing session/origin authentication.
+# Service/storage initialization is lazy; no Qwen network call runs at startup.
+from app.api.auth import require_user
+from app.services.qwen_image_runtime import install_qwen_routes
+install_qwen_routes(app, require_user)
+
 
 @app.get("/api/health")
 def health_check():

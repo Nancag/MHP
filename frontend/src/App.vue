@@ -9,6 +9,7 @@ import PTMDWorkbench from './views/PTMDWorkbench.vue'
 import AccountManagement from './views/AccountManagement.vue'
 import AuthDialog from './components/AuthPanel.vue'
 import WorkspaceCenter from './views/WorkspaceCenter.vue'
+import GitHubPullsMock from './views/GitHubPullsMock.vue'
 import {workspaceRequest} from './api/client'
 import { fetchCurrentUser, logoutUser } from './api/client'
 
@@ -25,6 +26,7 @@ const isNative=Boolean(window.__MHP_NATIVE__)
 const templateToApply=ref(null)
 const creditsRevision=ref(0)
 const workbenchBusy=ref(false)
+const isStudioMode = new URLSearchParams(location.search).get('app') === 'studio'
 function creditsChanged(){creditsRevision.value++}
 let pendingView = null
 let preferencesVersion = 0
@@ -128,6 +130,8 @@ provide('appContext', appContext)
 </script>
 
 <template>
+  <GitHubPullsMock v-if="!isStudioMode" />
+  <div v-else>
   <div class="app-shell" :data-theme="theme" :class="{ 'sidebar-open': sidebarOpen }">
     <TopBar :t="t" />
 
@@ -163,6 +167,7 @@ provide('appContext', appContext)
 
     <p v-if="authError" class="auth-app-error" role="alert">{{ authError }}</p>
     <AuthDialog v-if="authReady && authOpen && !user" :t="t" :initial-mode="authMode" :is-native="isNative" @authenticated="authenticated" @close="authOpen = false; pendingView = null" />
+  </div>
   </div>
 </template>
 

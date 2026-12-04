@@ -106,6 +106,17 @@ def email_provider():
     return os.environ.get("AUTH_EMAIL_PROVIDER", "netease_smtp").strip().lower()
 
 
+def email_daily_limit():
+    """Shared send-attempt budget, including verification codes and reminders."""
+    if email_provider() != "netease_smtp":
+        return 90
+    try:
+        limit = int(os.environ.get("SMTP_DAILY_LIMIT", "10"))
+    except ValueError:
+        return 10
+    return limit if 1 <= limit <= 1000 else 10
+
+
 def _smtp_account():
     username = os.environ.get("SMTP_USERNAME", "").strip().lower()
     domain = username.rpartition("@")[2]
@@ -159,7 +170,7 @@ def _deliver_smtp(email, subject, text, reference=None):
                 raise HTTPException(503, "网易 SMTP 未接受收件地址，请检查邮箱地址")
             accepted=True
     except smtplib.SMTPAuthenticationError:
-        raise HTTPException(503, "网易 SMTP 认证失败，请检查客户端协议是否开启及授权码是否有效") from None
+        raise HTTPException(503, "服务器发信邮箱认证失败，请联系管理员检查网易邮箱 SMTP 服务及授权码") from None
     except (smtplib.SMTPRecipientsRefused, smtplib.SMTPSenderRefused, smtplib.SMTPDataError):
         # An explicit negative reply confirms that SMTP did not accept the message.
         raise HTTPException(503, "网易 SMTP 未接受邮件，请检查地址或账号限制后重试") from None
@@ -299,12 +310,16 @@ def request_code(email, client, purpose='register'):
             'SELECT COUNT(*) FROM membership_email_attempts WHERE created_at>=?',
             (timestamp - timestamp % 86400,),
         ).fetchone()[0]
-        daily_limit = 10 if email_provider() == "netease_smtp" else 90
+        if daily_count >= email_daily_limit():
+            raise HTTPException(
+                429,
+                "全站今日邮件发送额度已用完，请联系管理员或在北京时间次日 08:00 后重试",
+                headers={"Retry-After": str(86400 - timestamp % 86400)},
+            )
         if (
             (latest is not None and timestamp - latest < 60)
             or email_count >= 5
             or client_count >= 20
-            or daily_count >= daily_limit
         ):
             raise HTTPException(429, "发送过于频繁，请稍后重试")
         connection.execute(
