@@ -76,7 +76,6 @@ onMounted(async () => {
     await loadPreferences(user.value)
   } catch (error) {
     if (error.status !== 401) authError.value = error.message
-    authOpen.value = true
   } finally { authReady.value = true }
 })
 onUnmounted(() => { preferencesVersion++; window.removeEventListener('mhp:unauthorized', unauthorized) })
