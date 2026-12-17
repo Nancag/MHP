@@ -57,7 +57,7 @@ python -B deploy/preflight.py
 python -B deploy/build_bundle.py
 ```
 
-按 [云端部署说明](deploy/README.zh-CN.md) 在 Linux x86_64 服务器上部署 Docker 服务。GitHub 仓库保存代码；上传到仓库本身不会自动更新正在运行的服务器。
+按 [云端部署说明](deploy/README.zh-CN.md) 可在新的 Linux x86_64 服务器上部署 Docker 服务。原阿里云 ECS 已释放，目前没有运行中的线上服务。GitHub 仓库保存和验证代码；推送代码不会自动部署。
 
 Windows 客户端构建流程及所需工具见 `desktop/windows/build.py`、`desktop/windows/dependencies.json` 和 [客户端说明](docs/windows-client.md)。
 
