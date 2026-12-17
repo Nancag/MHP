@@ -171,6 +171,10 @@ class Workflow(unittest.TestCase):
                 shutil.copy2(file, root / file.name)
         with patch.object(mkhp, 'COLLECTOR_ROOT', root):
             self.assertEqual(self.client.get('/api/mkhp/collector/installer').status_code, 200)
+            for name in ('manifest.json', 'README.md'):
+                source = root / name
+                source.write_bytes(source.read_bytes().replace(b'\r\n', b'\n'))
+            self.assertEqual(self.client.get('/api/mkhp/collector/installer').status_code, 200)
             (root / 'extractor.js').write_text('stale source', encoding='utf-8')
             self.assertEqual(self.client.get('/api/mkhp/collector/installer').status_code, 503)
 

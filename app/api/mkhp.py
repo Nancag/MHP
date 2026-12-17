@@ -139,7 +139,8 @@ def download_collector_installer():
         if set(build['files']) != set(names) or executable.stat().st_size > 5 * 1024 * 1024:
             raise ValueError('invalid package')
         for name in names:
-            if hashlib.sha256((COLLECTOR_ROOT / name).read_bytes()).hexdigest() != build['files'][name]:
+            source = (COLLECTOR_ROOT / name).read_bytes().replace(b'\r\n', b'\n')
+            if hashlib.sha256(source).hexdigest() != build['files'][name]:
                 raise ValueError('stale package')
         if hashlib.sha256(executable.read_bytes()).hexdigest() != build['exe_sha256']:
             raise ValueError('invalid helper')

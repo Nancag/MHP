@@ -28,7 +28,7 @@ def build():
                     str(ROOT / 'desktop/windows/CollectorSetup.cs')], check=True)
     report = {'version': json.loads((PLUGIN / 'manifest.json').read_text(encoding='utf-8'))['version'],
               'exe_sha256': hashlib.sha256(output.read_bytes()).hexdigest(),
-              'files': {name: hashlib.sha256((PLUGIN / name).read_bytes()).hexdigest() for name in NAMES},
+              'files': {name: hashlib.sha256((PLUGIN / name).read_bytes().replace(b'\r\n', b'\n')).hexdigest() for name in NAMES},
               'signed': False}
     (PLUGIN / 'installer-build.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({'output': str(output), **report}, indent=2))
