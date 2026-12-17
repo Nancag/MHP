@@ -34,3 +34,5 @@ jobs:
         run: npm --prefix frontend run build
       - name: Check official template interaction
         run: node tests/pet_template_frontend.cjs
+      - name: Check weekly policy report validation
+        run: node tests/weekly_policy_report.cjs

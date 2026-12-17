@@ -1,27 +1,25 @@
 <script setup>
-import {onMounted, ref} from 'vue'
+import {onMounted, onUnmounted, ref} from 'vue'
+import {isOfficialPolicyUrl, validatePolicyReport} from '../policyReport.js'
 
 const report = ref(null)
 const error = ref('')
 const loading = ref(true)
 const REPORT_URL = 'https://raw.githubusercontent.com/Nancag/MHP/main/docs/policy/weekly/latest.json'
-function official(url) {
-  try {
-    const parsed = new URL(url)
-    return parsed.protocol === 'https:' && ['seller.ozon.ru', 'docs.ozon.ru', 'seller.wildberries.ru', 'dev.wildberries.ru'].includes(parsed.hostname)
-  } catch { return false }
-}
+let requestController = null
+onUnmounted(() => requestController?.abort())
 async function refresh() {
   loading.value = true
   error.value = ''
+  const controller = new AbortController()
+  requestController = controller
+  const timer = setTimeout(() => controller.abort(), 12000)
   try {
-    const response = await fetch(REPORT_URL + '?t=' + Date.now(), {cache: 'no-store'})
+    const response = await fetch(REPORT_URL + '?t=' + Date.now(), {cache: 'no-store', signal: controller.signal})
     if (!response.ok) throw new Error('周报暂不可用')
-    const value = await response.json()
-    if (!['pending', 'changes', 'no_change', 'error'].includes(value.status) || !Array.isArray(value.items)) throw new Error('周报格式无效')
-    report.value = value
-  } catch (cause) { error.value = cause.message }
-  finally { loading.value = false }
+    report.value = validatePolicyReport(await response.json())
+  } catch (cause) { error.value = controller.signal.aborted ? '读取周报超时，请重试' : cause.message }
+  finally { clearTimeout(timer); if (requestController === controller) requestController = null; loading.value = false }
 }
 onMounted(refresh)
 </script>
@@ -44,7 +42,7 @@ onMounted(refresh)
           <p><strong>生效日期：</strong>{{ item.effective_date || '官方未明确；需持续确认' }}</p>
           <p><strong>实际影响：</strong>{{ item.impact }}</p>
           <p><strong>调整建议：</strong>{{ item.action }}</p>
-          <a v-if="official(item.source_url)" :href="item.source_url" target="_blank" rel="noopener noreferrer">官方来源 ↗</a>
+          <a v-if="isOfficialPolicyUrl(item.source_url)" :href="item.source_url" target="_blank" rel="noopener noreferrer">官方来源 ↗</a>
         </li>
       </ol>
       <p v-if="report.coverage?.length">核查来源：{{ report.coverage.join('、') }}</p>
