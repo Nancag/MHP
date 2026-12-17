@@ -17,6 +17,7 @@ const navItems = [
   { key: 'home', labelKey: 'home', icon: 'home' },
   { key: 'ptmd', labelKey: 'ptmd', icon: 'ptmd' },
   { key: 'mkhp', labelKey: 'mkhp', icon: 'mkhp' },
+  { key: 'policy', labelKey: 'policy', icon: 'policy' },
   { key: 'templates', labelKey: 'templates', icon: 'templates' },
   { key: 'accountManagement', labelKey: 'accountManagement', icon: 'account' },
   { key: 'setting', labelKey: 'setting', icon: 'setting' },
@@ -51,6 +52,9 @@ function handleNav(item) {
         </template>
         <template v-else-if="item.icon === 'mkhp'">
           <path d="M4 19V9M10 19V5M16 19v-7M22 19H2" />
+        </template>
+        <template v-else-if="item.icon === 'policy'">
+          <path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" />
         </template>
         <template v-else-if="item.icon === 'templates'">
           <rect x="3" y="3" width="7" height="7" rx="2" />

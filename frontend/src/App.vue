@@ -10,6 +10,7 @@ import AccountManagement from './views/AccountManagement.vue'
 import AuthDialog from './components/AuthPanel.vue'
 import WorkspaceCenter from './views/WorkspaceCenter.vue'
 import GitHubPullsMock from './views/GitHubPullsMock.vue'
+import WeeklyPolicyReport from './components/WeeklyPolicyReport.vue'
 import {workspaceRequest} from './api/client'
 import { fetchCurrentUser, logoutUser } from './api/client'
 
@@ -26,7 +27,7 @@ const isNative=Boolean(window.__MHP_NATIVE__)
 const templateToApply=ref(null)
 const creditsRevision=ref(0)
 const workbenchBusy=ref(false)
-const isStudioMode = new URLSearchParams(location.search).get('app') === 'studio'
+const showPullsDemo = new URLSearchParams(location.search).get('app') === 'github-pulls-demo'
 function creditsChanged(){creditsRevision.value++}
 let pendingView = null
 let preferencesVersion = 0
@@ -130,7 +131,7 @@ provide('appContext', appContext)
 </script>
 
 <template>
-  <GitHubPullsMock v-if="!isStudioMode" />
+  <GitHubPullsMock v-if="showPullsDemo" />
   <div v-else>
   <div class="app-shell" :data-theme="theme" :class="{ 'sidebar-open': sidebarOpen }">
     <TopBar :t="t" />
@@ -140,8 +141,9 @@ provide('appContext', appContext)
       <div v-if="sidebarOpen" class="rail-overlay" @click="closeSidebar" aria-hidden="true"></div>
 
       <main class="shell-main">
+        <div v-if="currentView === 'policy'" class="page"><WeeklyPolicyReport /></div>
         <PTMDWorkbench
-          v-if="authReady && user && currentView === 'ptmd'"
+          v-else-if="authReady && user && currentView === 'ptmd'"
           :t="t"
           @go-home="showView('home')"
         />

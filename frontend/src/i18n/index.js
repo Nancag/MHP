@@ -4,7 +4,7 @@ export const messages = {
       home: '首页',
       accountManagement: '账户管理',
       ptmd: 'PTMD 工作台',
-      mkhp: 'MKHP 市场调研', templates: '模板库',
+      mkhp: 'MKHP 市场调研', templates: '模板库', policy: '平台规则周报',
       setting: '设置',
     },
     tips: {
@@ -206,7 +206,7 @@ export const messages = {
   en: {
     sideNav: {
       home: 'Home',
-      mkhp: 'MKHP Research', templates: 'Templates',
+      mkhp: 'MKHP Research', templates: 'Templates', policy: 'Policy report',
       accountManagement: 'Account Management',
       ptmd: 'PTMD Studio',
       setting: 'Setting',
