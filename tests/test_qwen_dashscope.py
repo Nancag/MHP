@@ -5,6 +5,7 @@ from io import BytesIO
 import json
 from pathlib import Path
 import socket
+import subprocess
 import sys
 import tempfile
 import types
@@ -435,10 +436,14 @@ class DashScopeTests(unittest.TestCase):
             self.assertEqual(len(set(paths)), 1)
 
     def test_no_existing_business_modules_loaded(self):
-        for module in ['app.main', 'app.config', 'app.api.auth', 'app.models.db',
-                       'app.repositories.ownership', 'app.services.auth_service',
-                       'app.repositories.qwen_repo']:
-            self.assertNotIn(module, sys.modules)
+        forbidden = ['app.main', 'app.config', 'app.api.auth', 'app.models.db',
+                     'app.repositories.ownership', 'app.services.auth_service',
+                     'app.repositories.qwen_repo']
+        probe = ('import runpy,sys; runpy.run_path(sys.argv[1], run_name="qwen_import_probe"); '
+                 'sys.exit(1 if any(name in sys.modules for name in sys.argv[2:]) else 0)')
+        result = subprocess.run([sys.executable, '-c', probe, __file__, *forbidden],
+                                cwd=PROJECT, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == '__main__':

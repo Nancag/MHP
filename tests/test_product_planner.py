@@ -36,6 +36,11 @@ class ImmediateThread:
         self.target(*self.args)
 
 
+class ImmediateExecutor:
+    def submit(self, target, *args, **kwargs):
+        target(*args, **kwargs)
+
+
 class Offline(unittest.TestCase):
     def setUp(self):
         self.stack = ExitStack()
@@ -54,6 +59,7 @@ class Offline(unittest.TestCase):
         self.image_provider = self.stack.enter_context(patch.object(sets.provider, 'edit_image', side_effect=AssertionError('Live image provider forbidden')))
         self.stack.enter_context(patch.object(plans, 'threading', SimpleNamespace(Thread=ImmediateThread)))
         self.stack.enter_context(patch.object(sets, 'threading', SimpleNamespace(Thread=ImmediateThread)))
+        self.stack.enter_context(patch.object(sets, '_executor', ImmediateExecutor()))
         db.init_db()
         with closing(db.get_connection()) as con, con:
             for user in ('alice', 'bob'):

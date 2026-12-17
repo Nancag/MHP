@@ -115,7 +115,7 @@ class BackupRecoveryTests(unittest.TestCase):
         source=Path(__file__).resolve().parents[1]/'deploy/backup_worker.py'
         spec=importlib.util.spec_from_file_location('isolated_backup_worker',source);worker=importlib.util.module_from_spec(spec)
         with patch.dict(sys.modules,{'fcntl':types.SimpleNamespace()}):spec.loader.exec_module(worker)
-        with tempfile.TemporaryDirectory() as folder:
+        with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent) as folder:
             root=Path(folder);worker.SITE=root/'site';worker.SITE.mkdir();worker.STORE=root/'backups';worker.STORE.mkdir();worker.OPS=root/'ops';worker.OPS.mkdir()
             for name in ('app/models','frontend/dist','deploy','data/models'):(worker.SITE/name).mkdir(parents=True,exist_ok=True)
             (worker.SITE/'app/models/db.py').write_text('original code');(worker.SITE/'data/models/model.onnx').write_text('keep model')
@@ -124,7 +124,9 @@ class BackupRecoveryTests(unittest.TestCase):
             (worker.SITE/'.env').write_text(env)
             with sqlite3_connection(worker.SITE/'data/mhp.db') as con:
                 con.execute('CREATE TABLE auth_sessions(token TEXT)');con.execute("INSERT INTO auth_sessions VALUES ('old-session')");con.execute('CREATE TABLE auth_codes(code TEXT)')
-            with patch.object(worker,'run',return_value='sha256:fixture'),patch.object(worker,'ready'),patch.object(worker.os,'chown',create=True):
+            stopped={name:{'id':name,'image':'sha256:'+'a'*64,'status':'exited','running':False}
+                     for name in ('api','web')}
+            with patch.object(worker,'run',return_value='sha256:fixture'),patch.object(worker,'service_states',return_value=stopped),patch.object(worker,'ready'),patch.object(worker.os,'chown',create=True):
                 bid=worker.backup()
                 import tarfile
                 with tarfile.open(worker.STORE/(bid+'.tar.gz')) as archive:
@@ -142,7 +144,8 @@ class BackupRecoveryTests(unittest.TestCase):
             self.assertEqual((worker.SITE/'data/models/model.onnx').read_text(),'keep model')
             with sqlite3_connection(worker.SITE/'data/mhp.db') as con:self.assertEqual(con.execute('SELECT COUNT(*) FROM auth_sessions').fetchone()[0],0)
             (worker.STORE/(bid+'.tar.gz')).write_bytes(b'tampered')
-            with self.assertRaises(ValueError):worker.restore(bid,safety=False)
+            with patch.object(worker,'run',return_value='sha256:fixture'):
+                with self.assertRaises(worker.BackupError):worker.restore(bid,safety=False)
 
     def test_backup_env_filter_removes_duplicate_export_and_bom_assignments(self):
         source=Path(__file__).resolve().parents[1]/'deploy/backup_worker.py'
