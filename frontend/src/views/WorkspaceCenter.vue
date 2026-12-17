@@ -4,6 +4,7 @@ import {workspaceRequest,API_BASE} from '../api/client'
 import {useAppContext} from '../composables/useAppContext'
 import TemplateLibrary from '../components/TemplateLibrary.vue'
 import MKHPImporter from '../components/MKHPImporter.vue'
+import WeeklyPolicyReport from '../components/WeeklyPolicyReport.vue'
 const props=defineProps({initialTab:{type:String,default:'settings'}})
 const app=useAppContext(),tab=ref(props.initialTab),status=ref(''),busy=ref(false),settings=ref(null),trash=ref([]),backups=ref(null),projects=ref([]),projectId=ref('')
 const en=computed(()=>app.locale==='en'),label=(zh,enText)=>en.value?enText:zh
@@ -44,6 +45,7 @@ async function importJson(event){const file=event.target.files[0];if(!file)retur
  <section v-if="tab==='templates'"><TemplateLibrary /></section>
  <template v-if="tab==='research'">
  <MKHPImporter />
+ <WeeklyPolicyReport />
  <section><h2>{{ label('调研项目','Research projects') }}</h2><button @click="projectId='';research=fresh();stats=null">{{ label('新建调研','New research') }}</button><div class="project-list"><button v-for="item in projects" :key="item.project_id" @click="edit(item)">{{ item.title }} · {{ item.statistics.samples }} {{ label('个样本','samples') }}</button></div></section>
  <section><h2>{{ label('市场与竞品数据','Market evidence') }}</h2><p>{{ label('录入你实际采集的数据，保留来源链接与日期。系统计算同币种样本统计；不会自动抓取平台实时数据，也不会把评价数推测为销量。','Enter collected evidence with source URLs and dates. Comparisons use one currency. No automatic live scraping or sales estimates from review counts.') }}</p>
  <div class="fields"><label>{{ label('项目名称','Project title') }}<input v-model="research.title" maxlength="120" /></label><label>{{ label('平台','Platform') }}<input v-model="research.platform" maxlength="100" placeholder="Ozon / WB / Amazon" /></label><label>{{ label('目标市场','Market') }}<input v-model="research.market" maxlength="100" /></label><label>{{ label('币种（所有价格一致）','Currency (all prices)') }}<select v-model="research.currency"><option v-for="v in ['CNY','RUB','USD','EUR']" :key="v">{{ v }}</option></select></label><label>{{ label('自己的商品价格','Your price') }}<input type="number" min="0" step="0.01" v-model.number="research.own_price" @change="research.own_price=research.own_price===''?null:research.own_price" /></label></div>
